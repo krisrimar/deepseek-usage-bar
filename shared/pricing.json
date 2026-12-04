@@ -1,0 +1,20 @@
+{
+  "$comment": "DeepSeek's published rates in USD per 1,000,000 tokens. Off-peak is exactly half of peak, so it is derived rather than tabulated. Both apps read this file; windows/test/shared.test.js fails if the macOS table in Sources/DeepSeekUsageBar/Pricing.swift disagrees. Source: https://api-docs.deepseek.com/quick_start/pricing",
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "offPeakMultiplier": 0.5,
+  "models": [
+    {
+      "match": "pro",
+      "cacheHit": "0.044",
+      "cacheMiss": "1.32",
+      "output": "3.96"
+    },
+    {
+      "match": "flash",
+      "cacheHit": "0.006",
+      "cacheMiss": "0.30",
+      "output": "1.20"
+    }
+  ]
+}

@@ -4,13 +4,33 @@ All notable changes to DeepSeek Usage Bar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-The number the app reports comes from `CFBundleShortVersionString` in
-`app/Info.plist` — that file is the only place to bump. `tests/run.sh` fails if
-it and the newest release heading below disagree, so the two cannot drift.
+Both apps are released from one tag. The macOS version comes from
+`CFBundleShortVersionString` in `app/Info.plist`; the Windows version comes from
+`windows/package.json`. They must match each other and the tag.
+`tests/run.sh` fails if `Info.plist` and the newest release heading below
+disagree, and the Windows test suite fails if `package.json` and `Info.plist`
+disagree.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- A **Windows system-tray app** under `windows/` (Electron). It shows the same
+  peak/off-peak dot in the notification area, with balance, countdown and
+  today's spend in the icon's tooltip, and a popover carrying per-model usage
+  and a 7/30-day spend chart. Credentials are protected with Windows DPAPI
+  (`safeStorage`). The Windows app shares the product version and has its own
+  test suite (`cd windows && npm test`) and a portable packaging script; macOS
+  releases and in-app updates are unchanged, and Windows in-app updates are not
+  wired up yet.
+- Windows release artifacts, published beside the macOS ones from the same tag:
+  a per-user NSIS installer (`DeepSeekUsageBar-windows-x64-setup.exe`), a
+  portable zip, and a SHA-256 file for each. Asset names are stable so
+  `releases/latest/download/<name>` keeps working. The Windows build is
+  unsigned for now — Windows SmartScreen warns on first run — and signing is
+  enabled by adding `CSC_LINK`/`CSC_KEY_PASSWORD` repository secrets.
+- `shared/` holds the Chinese holiday calendar, the pricing table and recorded
+  DeepSeek API fixtures. The Windows app reads them directly; a test parses the
+  macOS Swift tables and fails if either side drifts.
 
 ## [0.5.1] - 2026-11-21
 
