@@ -1,8 +1,9 @@
 name: Release
 
-# Tag `v0.5.0` on a commit whose Info.plist says 0.5.0, and this publishes the
-# artifacts the installer and updater expect. Nothing is uploaded unless the
-# tests pass and the version agreement checks hold.
+# Tag `v0.5.0` on a commit whose Info.plist and windows/package.json say 0.5.0,
+# and this publishes the macOS and Windows artifacts in one release. The
+# Windows build is unsigned unless CSC_LINK/CSC_KEY_PASSWORD secrets are set,
+# so Windows will show a SmartScreen prompt on first run until it is signed.
 on:
   push:
     tags:
@@ -12,7 +13,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  macos:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -45,9 +46,92 @@ jobs:
           shasum -a 256 -c DeepSeekUsageBar-macos-universal.zip.sha256
           shasum -a 256 -c DeepSeekUsageBar-macos-universal.dmg.sha256
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dist
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Logic tests
+        run: npm test
+
+      - name: Tag matches package.json
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne "$env:GITHUB_REF_NAME") {
+            throw "tag $env:GITHUB_REF_NAME does not match windows/package.json $version"
+          }
+          "tag and package.json agree on $version"
+
+      - name: Build installer and portable zip
+        env:
+          # Base64-encoded .pfx and its password, if the repository has them.
+          # Without them electron-builder skips signing rather than failing.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: npm run dist
+
+      - name: Checksums
+        run: npm run checksums
+
+      - name: List artifacts
+        shell: pwsh
+        run: Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-dist
+          path: |
+            windows/dist/DeepSeekUsageBar-windows-x64.zip
+            windows/dist/DeepSeekUsageBar-windows-x64.zip.sha256
+            windows/dist/DeepSeekUsageBar-windows-x64-setup.exe
+            windows/dist/DeepSeekUsageBar-windows-x64-setup.exe.sha256
+          if-no-files-found: error
+
+  publish:
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-dist
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-dist
+          path: dist/windows
+
+      - name: Verify checksums
+        run: |
+          (cd dist && shasum -a 256 -c DeepSeekUsageBar-macos-universal.zip.sha256)
+          (cd dist && shasum -a 256 -c DeepSeekUsageBar-macos-universal.dmg.sha256)
+          (cd dist/windows && sha256sum -c DeepSeekUsageBar-windows-x64.zip.sha256)
+          (cd dist/windows && sha256sum -c DeepSeekUsageBar-windows-x64-setup.exe.sha256)
+
       - name: Extract release notes
         run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" app/Info.plist)
+          VERSION=$(node -p "require('./windows/package.json').version")
           awk -v version="$VERSION" '
             $0 ~ "^## \\[" version "\\]" { capturing = 1; next }
             capturing && /^## \[/ { exit }
@@ -62,25 +146,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" app/Info.plist)
+          VERSION=$(node -p "require('./windows/package.json').version")
           gh release create "$GITHUB_REF_NAME" \
             "dist/DeepSeekUsageBar-macos-universal.zip" \
             "dist/DeepSeekUsageBar-macos-universal.zip.sha256" \
             "dist/DeepSeekUsageBar-macos-universal.dmg" \
             "dist/DeepSeekUsageBar-macos-universal.dmg.sha256" \
             "dist/install.sh" \
+            "dist/windows/DeepSeekUsageBar-windows-x64-setup.exe" \
+            "dist/windows/DeepSeekUsageBar-windows-x64-setup.exe.sha256" \
+            "dist/windows/DeepSeekUsageBar-windows-x64.zip" \
+            "dist/windows/DeepSeekUsageBar-windows-x64.zip.sha256" \
             --title "DeepSeek Usage Bar $VERSION" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
 
       - name: Summary
         run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" app/Info.plist)
+          VERSION=$(node -p "require('./windows/package.json').version")
           {
             echo "## DeepSeek Usage Bar $VERSION"
             echo
-            echo "Install:"
+            echo "### macOS"
             echo
             echo '```sh'
             echo "curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/latest/download/install.sh | sh"
             echo '```'
+            echo
+            echo "### Windows"
+            echo
+            echo "- [Installer](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/DeepSeekUsageBar-windows-x64-setup.exe)"
+            echo "- [Portable zip](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/DeepSeekUsageBar-windows-x64.zip)"
+            echo
+            echo "Unsigned: Windows may show a SmartScreen prompt on first run."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeepSeek Usage Bar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="popover">
+      <header class="popover-header">
+        <div class="tier-row">
+          <span class="dot" id="tier-dot" aria-hidden="true"></span>
+          <span class="tier-label" id="tier-label">Off-peak</span>
+          <span class="countdown" id="countdown" title="Time until the next change">--</span>
+        </div>
+        <p class="explanation" id="explanation"></p>
+        <p class="peak-today" id="peak-today"></p>
+      </header>
+
+      <main class="popover-main">
+        <section class="card" aria-labelledby="balance-title">
+          <div class="card-head">
+            <span class="card-title" id="balance-title">Balance</span>
+            <span class="card-sub" id="balance-availability"></span>
+          </div>
+          <div class="balance-value" id="balance-value">—</div>
+          <div class="balance-breakdown" id="balance-breakdown"></div>
+        </section>
+
+        <section class="card" aria-labelledby="today-title">
+          <div class="today-head">
+            <span class="card-title" id="today-title">Today</span>
+            <span class="card-sub" id="today-sub"></span>
+            <span class="big-number" id="today-cost">—</span>
+          </div>
+          <p class="today-note" id="today-note"></p>
+          <div class="model-list" id="model-list"></div>
+          <div class="tier-legend" id="tier-legend" hidden></div>
+        </section>
+
+        <section class="card" aria-labelledby="spend-title">
+          <div class="spend-head">
+            <span class="card-title" id="spend-title">Spend</span>
+            <span class="spend-total" id="spend-total"></span>
+          </div>
+          <div class="range-switch" id="range-switch" role="group" aria-label="Spend range"></div>
+          <div class="chart-wrap" id="chart-wrap">
+            <svg
+              class="chart-svg"
+              id="chart"
+              role="img"
+              aria-labelledby="chart-title chart-desc"
+            ></svg>
+            <div class="chart-empty" id="chart-empty" hidden></div>
+            <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+          </div>
+          <div class="chart-caption">
+            <span id="spend-average"></span>
+            <span id="spend-busiest"></span>
+          </div>
+          <p class="notice" id="spend-error" hidden></p>
+          <table class="sr-only" id="spend-table"></table>
+          <span class="sr-only" id="chart-title">Daily spend</span>
+          <span class="sr-only" id="chart-desc"></span>
+        </section>
+
+        <div class="error-box" id="error-box" hidden></div>
+        <p class="notice" id="holiday-note" hidden></p>
+      </main>
+
+      <footer class="popover-footer">
+        <button class="btn primary" id="settings-btn">Settings</button>
+        <button class="btn link" id="refresh-btn">Refresh</button>
+        <button class="btn link" id="diagnostics-btn">Copy diagnostics</button>
+        <span class="footer-spacer"></span>
+        <span class="version" id="version"></span>
+      </footer>
+    </div>
+    <script src="popover.js"></script>
+  </body>
+</html>

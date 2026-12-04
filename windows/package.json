@@ -1,0 +1,25 @@
+{
+  "name": "deepseek-usage-bar-windows",
+  "productName": "DeepSeek Usage Bar",
+  "private": true,
+  "version": "0.5.1",
+  "description": "Windows system-tray client for DeepSeek usage and balance",
+  "license": "MIT",
+  "author": {
+    "name": "krisrimar"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "smoke": "electron . --smoke-test",
+    "icons": "node scripts/make-app-icon.js",
+    "package": "npm run icons && electron-builder --win --x64 --dir",
+    "dist": "npm run icons && electron-builder --win --x64 --publish never",
+    "checksums": "node scripts/checksums.js dist/DeepSeekUsageBar-windows-x64.zip dist/DeepSeekUsageBar-windows-x64-setup.exe"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  }
+}

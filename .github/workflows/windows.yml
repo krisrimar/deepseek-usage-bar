@@ -1,0 +1,46 @@
+name: Windows
+
+on:
+  # The shared-data drift test parses Sources/** and app/Info.plist, so a
+  # change to either must run this job too.
+  push:
+    paths:
+      - "windows/**"
+      - "shared/**"
+      - "Sources/**"
+      - "app/Info.plist"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - "shared/**"
+      - "Sources/**"
+      - "app/Info.plist"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Logic tests
+        run: npm test
+
+      # Catches icon/config/resource breakage before a tag, without needing a
+      # desktop session (the smoke test is local-only).
+      - name: Package (unpacked)
+        run: npm run package

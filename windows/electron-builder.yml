@@ -1,0 +1,47 @@
+appId: com.krisrimar.deepseek-usage-bar
+productName: DeepSeek Usage Bar
+copyright: MIT
+
+directories:
+  output: dist
+  buildResources: build
+
+# Ship only the app, not its test suite or docs. shared/ is copied from the
+# repo root into resources/shared, which is where src/shared.js looks in a
+# packaged app.
+files:
+  - main.js
+  - preload.js
+  - src/**/*
+  - renderer/**/*
+  - package.json
+
+extraResources:
+  - from: ../shared
+    to: shared
+
+asar: true
+compression: normal
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+  # Stable asset names so releases/latest/download/<name> keeps working across
+  # versions; the release tag carries the version.
+  artifactName: DeepSeekUsageBar-windows-${arch}.${ext}
+
+nsis:
+  artifactName: DeepSeekUsageBar-windows-${arch}-setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DeepSeek Usage Bar
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true

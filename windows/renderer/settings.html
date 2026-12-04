@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeepSeek Usage Bar Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="settings-page">
+    <div class="settings-shell">
+      <h1 class="settings-title">DeepSeek Usage Bar</h1>
+      <p class="settings-intro">
+        A system-tray client for DeepSeek balance and usage. Everything stays on
+        this PC and is sent only to DeepSeek.
+      </p>
+
+      <section class="settings-section">
+        <h2>Tray tooltip</h2>
+        <p>
+          Shown on hover, in this order, beside the peak/off-peak dot. Uncheck
+          all to leave the dot alone.
+        </p>
+        <div id="tooltip-options"></div>
+      </section>
+
+      <section class="settings-section">
+        <h2>API key</h2>
+        <div class="preview-row" id="api-key-preview-row" hidden>
+          <span class="preview" id="api-key-preview"></span>
+          <button class="btn link" id="api-key-clear">Clear</button>
+        </div>
+        <p>
+          <strong>api.deepseek.com → API keys</strong> — needed for balance. The
+          platform token below is a different credential; neither works in
+          place of the other.
+        </p>
+        <div class="field-row">
+          <input
+            type="password"
+            id="api-key-input"
+            placeholder="sk-…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn" id="api-key-paste">Paste</button>
+          <button class="btn primary" id="api-key-save" disabled>Save</button>
+        </div>
+        <p class="settings-hint" id="api-key-protection"></p>
+        <div class="status-line" id="api-key-status"></div>
+      </section>
+
+      <section class="settings-section">
+        <h2>Platform token</h2>
+        <div class="preview-row" id="token-preview-row" hidden>
+          <span class="preview" id="token-preview"></span>
+          <button class="btn link" id="token-clear">Clear</button>
+        </div>
+        <p>
+          <strong>platform.deepseek.com → DevTools → Application → Local Storage
+          → userToken</strong> — needed for usage and spend. Tokens are session
+          credentials DeepSeek can retire; when it stops accepting one, the app
+          clears it and asks for a fresh paste.
+        </p>
+        <div class="field-row">
+          <input
+            type="password"
+            id="token-input"
+            placeholder="userToken"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn" id="token-paste">Paste</button>
+          <button class="btn primary" id="token-save" disabled>Save</button>
+        </div>
+        <p class="settings-hint" id="token-protection"></p>
+        <div class="status-line" id="token-status"></div>
+      </section>
+
+      <section class="settings-section">
+        <h2>Diagnostics</h2>
+        <p>
+          Copies the current state — tier, windows, balance, token length and
+          last four characters, and any error. Never the credentials themselves.
+        </p>
+        <button class="btn" id="diagnostics-btn">Copy diagnostics</button>
+        <div class="status-line" id="diagnostics-status"></div>
+      </section>
+
+      <section class="settings-section">
+        <h2>About</h2>
+        <div class="about-row">
+          <div>
+            <div id="about-version">Version —</div>
+            <div class="about-note">
+              Windows port, sharing the holiday and pricing data with the macOS
+              app in the same repository.
+            </div>
+          </div>
+          <button class="btn" id="quit-btn">Quit</button>
+        </div>
+      </section>
+    </div>
+    <script src="settings.js"></script>
+  </body>
+</html>

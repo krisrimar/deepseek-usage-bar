@@ -1,0 +1,29 @@
+{
+  "$comment": "Recorded shape of /api/v0/usage/by_api_key/cost for the same one-day window as amount-hourly.json. Money arrives as text.",
+  "code": 0,
+  "msg": "",
+  "data": {
+    "biz_code": 0,
+    "biz_msg": "",
+    "biz_data": {
+      "start": 1789344000,
+      "end": 1789430400,
+      "bucket": 3600,
+      "data": [
+        {
+          "currency": "USD",
+          "series": [
+            {
+              "api_key": null,
+              "model": "deepseek-flash",
+              "buckets": [
+                { "time": 1789351200, "cost": "0.0021" },
+                { "time": 1789387200, "cost": "0.0010" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

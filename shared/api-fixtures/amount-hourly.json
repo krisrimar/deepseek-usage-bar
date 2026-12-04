@@ -1,0 +1,40 @@
+{
+  "$comment": "Recorded shape of /api/v0/usage/by_api_key/amount for a one-day window, which makes DeepSeek return hourly buckets. Timestamps: 1789344000 = 2026-09-14 00:00 UTC (a Monday).",
+  "code": 0,
+  "msg": "",
+  "data": {
+    "biz_code": 0,
+    "biz_msg": "",
+    "biz_data": {
+      "start": 1789344000,
+      "end": 1789430400,
+      "bucket": 3600,
+      "series": [
+        {
+          "api_key": null,
+          "model": "deepseek-flash",
+          "buckets": [
+            {
+              "time": 1789351200,
+              "usage": {
+                "RESPONSE_TOKEN": 500,
+                "REQUEST": 1,
+                "PROMPT_CACHE_HIT_TOKEN": 1000,
+                "PROMPT_CACHE_MISS_TOKEN": 10000
+              }
+            },
+            {
+              "time": 1789387200,
+              "usage": {
+                "RESPONSE_TOKEN": 900,
+                "REQUEST": 1,
+                "PROMPT_CACHE_HIT_TOKEN": 2000,
+                "PROMPT_CACHE_MISS_TOKEN": 20000
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+smoke/
+dist/
+build/icon.ico
+build/icon.png
+npm-debug.log*
