@@ -13,6 +13,8 @@ disagree.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-08
+
 ### Added
 - A **Windows system-tray app** under `windows/` (Electron). It shows the same
   peak/off-peak dot in the notification area, with balance, countdown and

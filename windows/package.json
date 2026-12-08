@@ -2,7 +2,7 @@
   "name": "deepseek-usage-bar-windows",
   "productName": "DeepSeek Usage Bar",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Windows system-tray client for DeepSeek usage and balance",
   "license": "MIT",
   "author": {
